@@ -1,7 +1,7 @@
 -- Minimal config for the VHS demo: `vhs demo/demo.tape` from the repo root.
 -- Older Neovims draw Vim's legacy 16-color scheme: fail instead of recording it.
 if vim.fn.has("nvim-0.10") == 0 then
-  io.stderr:write("demo needs Neovim 0.10+, got " .. tostring(vim.version()) .. "\n")
+  io.stderr:write("demo needs Neovim 0.10+, got " .. table.concat({ vim.version().major, vim.version().minor, vim.version().patch }, ".") .. "\n")
   vim.cmd("cquit")
 end
 
