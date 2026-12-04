@@ -13,9 +13,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: rhysd/action-setup-vim@v1
+        id: vim
         with:
           neovim: true
           version: stable
+      # VHS starts `bash --noprofile --norc --login`: check that shell finds
+      # the Neovim installed above.
+      - name: Neovim seen by VHS
+        run: |
+          echo "installed: ${{ steps.vim.outputs.executable }}"
+          bash --noprofile --norc --login -c 'type -a nvim; nvim --version | head -1'
       - uses: charmbracelet/vhs-action@v2
         with:
           path: demo/demo.tape
