@@ -22,6 +22,13 @@ M.defaults = {
     cancel = "q", -- normal mode
   },
 
+  statusline = {
+    -- Text of require("annotate").statusline() when the buffer has
+    -- annotations: a format string ("%s" = label, "%d" = count, in that
+    -- order) or function(count) -> string. Empty when there are none.
+    format = "%s %d",
+  },
+
   -- Where stores live (one JSON file per project root).
   data_dir = vim.fn.stdpath("data") .. "/annotate",
 
