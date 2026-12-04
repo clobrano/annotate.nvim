@@ -105,6 +105,9 @@ require("annotate").setup({
     wrap = 60, -- wrap the comment box text at this display width; false = never wrap
   },
   popup = { width = 70, height = 6, border = "rounded", submit = "<C-s>", cancel = "q" },
+  statusline = {
+    format = "%s %d", -- label, count; or function(count) -> string
+  },
   data_dir = vim.fn.stdpath("data") .. "/annotate",
   list = {
     picker = "auto", -- "auto", "quickfix" (or false); "auto" uses telescope or fzf-lua when installed
@@ -124,6 +127,27 @@ require("annotate").setup({
   resolvers = {},
 })
 ```
+
+### Statusline
+
+`require("annotate").statusline()` returns `NOTE 3` when the current buffer has
+annotations, and an empty string when it has none. `require("annotate").count(bufnr)`
+returns the plain number. Both read a buffer variable (`b:annotate_count`) that is
+set when the buffer opens and when annotations are added, deleted or cleared, so
+they are cheap enough to call on every redraw.
+
+```lua
+-- built-in statusline
+vim.o.statusline = "%f %m%=%{v:lua.require'annotate'.statusline()} %l:%c"
+
+-- lualine
+sections = {
+  lualine_x = { function() return require("annotate").statusline() end },
+}
+```
+
+When a buffer's count changes, a `User AnnotateCount` autocommand fires (with
+`data = { buf, count }`) and the statusline is redrawn.
 
 ### Custom export format
 

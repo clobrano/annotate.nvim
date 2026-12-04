@@ -222,6 +222,37 @@ function M.preview(scope)
   vim.keymap.set("n", "q", "<cmd>close<cr>", { buffer = buf })
 end
 
+---Number of annotations on a buffer, as of its last render (when it was
+---opened, or an annotation was added, deleted or cleared).
+---@param bufnr? integer default: current buffer
+---@return integer
+function M.count(bufnr)
+  bufnr = bufnr or 0
+  if bufnr == 0 then
+    bufnr = vim.api.nvim_get_current_buf()
+  end
+  if not vim.api.nvim_buf_is_valid(bufnr) then
+    return 0
+  end
+  return vim.b[bufnr].annotate_count or 0
+end
+
+---Statusline component: e.g. "NOTE 3", or "" when the buffer has none.
+---Cheap: it reads a buffer variable, nothing is searched.
+---@param bufnr? integer default: current buffer
+---@return string
+function M.statusline(bufnr)
+  local n = M.count(bufnr)
+  if n == 0 then
+    return ""
+  end
+  local fmt = config.options.statusline.format
+  if type(fmt) == "function" then
+    return fmt(n)
+  end
+  return string.format(fmt, config.options.label, n)
+end
+
 ---Archive and remove every annotation of the project.
 function M.clear()
   local root = current_root()

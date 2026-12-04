@@ -185,6 +185,19 @@ local function indent_of(line)
   return vim.fn.strdisplaywidth(line:match("^%s*"))
 end
 
+---Remember how many annotations the buffer has, for the statusline, and tell
+---statusline plugins it changed.
+---@param bufnr integer
+---@param n integer
+local function set_count(bufnr, n)
+  if vim.b[bufnr].annotate_count == n then
+    return
+  end
+  vim.b[bufnr].annotate_count = n
+  vim.api.nvim_exec_autocmds("User", { pattern = "AnnotateCount", data = { buf = bufnr, count = n } })
+  vim.cmd("redrawstatus!")
+end
+
 ---@param bufnr? integer
 function M.render(bufnr)
   bufnr = bufnr or vim.api.nvim_get_current_buf()
@@ -195,9 +208,11 @@ function M.render(bufnr)
   tracked[bufnr] = {}
   local src = source.resolve(bufnr)
   if not src then
+    set_count(bufnr, 0)
     return
   end
   local list = store.for_key(src.root, src.key)
+  set_count(bufnr, #list)
   if #list == 0 then
     return
   end

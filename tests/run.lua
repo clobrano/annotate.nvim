@@ -554,5 +554,46 @@ test("jump follows unsaved edits", function()
   eq(vim.api.nvim_win_get_cursor(0), { 6, 11 })
 end)
 
+test("statusline shows the buffer's annotation count", function()
+  vim.fn.delete(tmp .. "/data", "rf")
+  open_go()
+  eq(annotate.count(), 0)
+  eq(annotate.statusline(), "")
+  local events = {}
+  local au = vim.api.nvim_create_autocmd("User", {
+    pattern = "AnnotateCount",
+    callback = function(ev)
+      table.insert(events, ev.data.count)
+    end,
+  })
+  for _, l in ipairs({ 3, 4 }) do
+    vim.fn.cursor(l, 1)
+    table.insert(answers, { text = "line " .. l })
+    annotate.add()
+  end
+  eq(annotate.count(), 2)
+  eq(annotate.statusline(), "NOTE 2")
+  eq(events, { 1, 2 })
+
+  -- reopening the file: the count comes from the store
+  open_go()
+  vim.api.nvim_exec_autocmds("BufWinEnter", { buffer = 0 })
+  vim.wait(50, function()
+    return annotate.count() == 2
+  end)
+  eq(annotate.count(), 2)
+
+  annotate.setup({ data_dir = tmp .. "/data", statusline = { format = function(n) return n .. " notes" end } })
+  eq(annotate.statusline(), "2 notes")
+  annotate.setup({ data_dir = tmp .. "/data" })
+
+  vim.fn.cursor(3, 1)
+  annotate.delete()
+  eq(annotate.statusline(), "NOTE 1")
+  annotate.clear()
+  eq(annotate.statusline(), "")
+  vim.api.nvim_del_autocmd(au)
+end)
+
 print(string.format("\n%d passed, %d failed", passed, failures))
 vim.cmd(failures == 0 and "qa!" or "cq!")
