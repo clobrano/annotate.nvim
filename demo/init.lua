@@ -10,6 +10,8 @@ vim.opt.swapfile = false
 vim.opt.hlsearch = false -- keep search matches from lingering in the recording
 vim.opt.shortmess:append("I")
 vim.opt.laststatus = 3
+-- File on the left, the buffer's annotation count ("NOTE 2") on the right.
+vim.opt.statusline = " %f %m%=%#DiagnosticInfo#%{v:lua.require'annotate'.statusline()}%*  %l:%c "
 
 require("annotate").setup({
   -- Throwaway store, so the demo never touches real annotations.
