@@ -81,6 +81,19 @@ function M.for_key(root, key)
   return out
 end
 
+---Number of each annotation of the project, by id: its position in the
+---project's list, as in the export ("NOTE #2"). Deleting one renumbers the
+---ones after it.
+---@param root string
+---@return table<string, integer>
+function M.numbers(root)
+  local out = {}
+  for i, a in ipairs(M.all(root)) do
+    out[a.id] = i
+  end
+  return out
+end
+
 ---@param root string
 ---@param a Annotation
 ---@return Annotation

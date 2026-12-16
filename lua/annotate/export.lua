@@ -110,8 +110,10 @@ function M.format(a, i)
 end
 
 ---@param list Annotation[]
+---@param numbers? table<string, integer> number of each annotation by id
+---  (store.numbers); default: its position in {list}
 ---@return string
-function M.build(list)
+function M.build(list, numbers)
   -- The store keeps creation order; use it as-is.
   local opts = config.options.export
   local fmt = opts.format or M.format
@@ -120,7 +122,7 @@ function M.build(list)
     table.insert(parts, (opts.header:gsub("%%d", tostring(#list))))
   end
   for i, a in ipairs(list) do
-    table.insert(parts, fmt(a, i))
+    table.insert(parts, fmt(a, numbers and numbers[a.id] or i))
   end
   return table.concat(parts, "\n\n") .. "\n"
 end

@@ -221,6 +221,7 @@ function M.render(bufnr)
     return -- content not loaded yet
   end
   local opts = config.options
+  local numbers = store.numbers(src.root)
 
   for _, a in ipairs(list) do
     local found = anchor(bufnr, src.root, a)
@@ -246,7 +247,10 @@ function M.render(bufnr)
     end
 
     if opts.display.box then
-      local label = found and opts.label or (opts.label .. " · text not found")
+      local label = numbers[a.id] and string.format("%s #%d", opts.label, numbers[a.id]) or opts.label
+      if not found then
+        label = label .. " · text not found"
+      end
       pcall(vim.api.nvim_buf_set_extmark, bufnr, M.ns, end_lnum - 1, 0, {
         virt_lines = box(a.text, label, indent_of(start_line), t.hl),
       })
