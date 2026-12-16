@@ -595,5 +595,45 @@ test("statusline shows the buffer's annotation count", function()
   vim.api.nvim_del_autocmd(au)
 end)
 
+test("boxes show the note's number, as in the export", function()
+  vim.fn.delete(tmp .. "/data", "rf")
+  open_go()
+  local render_ns = require("annotate.render").ns
+  local function titles(buf)
+    local out = {}
+    for _, m in ipairs(vim.api.nvim_buf_get_extmarks(buf, render_ns, 0, -1, { details = true })) do
+      if m[4].virt_lines then
+        table.insert(out, (m[4].virt_lines[1][1][1]:match("─ (NOTE[^─]-) ─")))
+      end
+    end
+    return out
+  end
+  vim.fn.cursor(3, 1)
+  table.insert(answers, { text = "first" })
+  annotate.add()
+  local go_buf = vim.api.nvim_get_current_buf()
+  vim.fn.writefile({ "package pkg", "", "func Other() {}" }, repo .. "/pkg/other.go")
+  vim.cmd("split " .. repo .. "/pkg/other.go")
+  vim.wait(20)
+  vim.fn.cursor(3, 1)
+  table.insert(answers, { text = "second" })
+  annotate.add()
+  eq(titles(0), { "NOTE #2" })
+  eq(titles(go_buf), { "NOTE #1" })
+
+  -- other.go alone is exported with its project number
+  local text = annotate.build("buffer")
+  assert(text:find("* NOTE #2:", 1, true), text)
+
+  -- deleting #1 renumbers the box in the other buffer
+  vim.cmd("wincmd j")
+  vim.fn.cursor(3, 1)
+  annotate.delete()
+  eq(titles(go_buf), {})
+  vim.cmd("wincmd k")
+  eq(titles(0), { "NOTE #1" })
+  vim.cmd("only")
+end)
+
 print(string.format("\n%d passed, %d failed", passed, failures))
 vim.cmd(failures == 0 and "qa!" or "cq!")

@@ -66,13 +66,14 @@ function M.edit()
 end
 
 function M.delete()
-  local bufnr = vim.api.nvim_get_current_buf()
   local a, src, reason = render.at_cursor()
   if not a then
     return notify(reason, vim.log.levels.WARN)
   end
   store.remove(src.root, a.id)
-  render.render(bufnr)
+  -- The notes after it are renumbered, in every buffer of the project.
+  render.sync_all()
+  render.render_all()
 end
 
 ---Jump to the next (dir=1) or previous (dir=-1) annotation in the buffer.
@@ -175,7 +176,8 @@ function M.build(scope)
   if #list == 0 then
     return nil, root, list
   end
-  return export.build(list), root, list
+  -- Project numbers, so a buffer's export says "NOTE #3" like its box does.
+  return export.build(list, store.numbers(root)), root, list
 end
 
 ---@param target? "clipboard"|"file"|"tmux"

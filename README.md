@@ -85,6 +85,12 @@ Exporting to tmux shows the annotation count before anything is sent: the
 pane picker prompt includes it, and a configured `tmux.target` gets a
 confirm dialog first, so old forgotten annotations don't slip through.
 
+Each box is titled with the note's number, `NOTE #2`, the same number the
+export gives it, so "#2" means the same note to you and to the agent. The
+number is the note's position in the project, in the order notes were added:
+a buffer-only export (`:Annotate!`) keeps those numbers, and deleting a note
+renumbers the ones after it.
+
 When several annotations overlap, edit and delete act on the smallest one under the cursor.
 
 In the popup: `<C-s>` saves, `q` or `<Esc>` cancels.
@@ -95,7 +101,7 @@ Defaults:
 
 ```lua
 require("annotate").setup({
-  label = "NOTE", -- on the box, and items start with "* NOTE #1:"
+  label = "NOTE", -- boxes are titled "NOTE #1", exported items start with "* NOTE #1:"
   display = {
     box = true,
     sign = true,
@@ -151,7 +157,7 @@ When a buffer's count changes, a `User AnnotateCount` autocommand fires (with
 
 ### Custom export format
 
-`export.format` gets each annotation and its number:
+`export.format` gets each annotation and its number (as on its box):
 
 | Field | Meaning |
 |---|---|
