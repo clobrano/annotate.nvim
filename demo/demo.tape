@@ -73,6 +73,12 @@ Sleep 4s
 Type "q"
 Sleep 300ms
 
+# 6. Reopen the file: the statusline count and the boxes come back.
+Type ":w | bd | e pkg/controller/reconcile.go"
+Sleep 500ms
+Enter
+Sleep 2.5s
+
 # Clean up.
 Hide
 Type ":qa!"
